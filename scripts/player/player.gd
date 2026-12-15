@@ -7,11 +7,12 @@ enum State { FREE, ATTACK, DODGE }
 
 const SPEED := 90.0 # px/s on the 640x360 viewport (about 2.8 tiles/s)
 const DODGE_SPEED := 180.0
+const DODGE_COST := 25.0
 const HITBOX_REACH := 22.0
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
 const ATTACKS := {
-	"light": {"anim": &"attack_light", "damage": 10.0, "posture": 8.0, "knockback": 60.0, "hitstun": 12},
-	"heavy": {"anim": &"attack_heavy", "damage": 25.0, "posture": 25.0, "knockback": 140.0, "hitstun": 24},
+	"light": {"anim": &"attack_light", "damage": 10.0, "posture": 8.0, "knockback": 60.0, "hitstun": 12, "stamina": 15.0},
+	"heavy": {"anim": &"attack_heavy", "damage": 25.0, "posture": 25.0, "knockback": 140.0, "hitstun": 24, "stamina": 30.0},
 }
 
 var facing := Vector2.DOWN # always one of the four cardinal directions
@@ -21,6 +22,7 @@ var _current_anim := &""
 var _dodge_dir := Vector2.ZERO
 var _dodge_moving := false
 
+@onready var stamina: Stamina = $Stamina
 @onready var _marker: Polygon2D = $FacingMarker
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -44,12 +46,14 @@ func _physics_process(_delta: float) -> void:
 			move_and_slide()
 			if input != Vector2.ZERO:
 				facing = _cardinal(input)
-			if Input.is_action_just_pressed("dodge"):
-				_dodge(input)
-			elif Input.is_action_just_pressed("attack_light"):
-				_attack("light")
-			elif Input.is_action_just_pressed("attack_heavy"):
-				_attack("heavy")
+			# Presses while exhausted are dropped, not buffered.
+			if stamina.can_act():
+				if Input.is_action_just_pressed("dodge"):
+					_dodge(input)
+				elif Input.is_action_just_pressed("attack_light"):
+					_attack("light")
+				elif Input.is_action_just_pressed("attack_heavy"):
+					_attack("heavy")
 	_marker.position = Vector2(0, -24) + facing * 14.0
 
 
@@ -73,6 +77,7 @@ func set_dodge_motion(moving: bool) -> void:
 
 func _attack(kind: String) -> void:
 	var a: Dictionary = ATTACKS[kind]
+	stamina.spend(a["stamina"])
 	state = State.ATTACK
 	_current_anim = a["anim"]
 	_hitbox.damage = a["damage"]
@@ -86,6 +91,7 @@ func _attack(kind: String) -> void:
 # Rolls toward the input; with no input, steps back from the facing direction.
 func _dodge(input: Vector2) -> void:
 	_dodge_dir = input.normalized() if input != Vector2.ZERO else -facing
+	stamina.spend(DODGE_COST)
 	state = State.DODGE
 	_current_anim = &"dodge"
 	_anim.play(_current_anim)
