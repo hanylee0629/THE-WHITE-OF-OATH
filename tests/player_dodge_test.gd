@@ -19,6 +19,16 @@ func _initialize() -> void:
 	await _press("dodge")
 	_check(player.state == Player.State.DODGE, "dodge starts")
 	_check(player.animation_name() == "dodge_side", "dodge animation name")
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
+	_check(sprite.animation == &"dodge_side" and sprite.is_playing(), "dodge sprite plays")
+	var frames := sprite.sprite_frames
+	var total := 0.0
+	for i in frames.get_frame_count(&"dodge_down"):
+		total += frames.get_frame_duration(&"dodge_down", i)
+	_check(is_equal_approx(total / frames.get_animation_speed(&"dodge_down"), 0.4), "dodge sprite lasts 0.4s like the animation")
+	for d in ["down", "up", "side"]:
+		_check(frames.get_frame_count("dodge_" + d) == 5, "dodge_%s has 5 frames" % d)
+		_check(frames.get_frame_texture("dodge_" + d, 0).get_size() == Vector2(96, 144), "dodge_%s frame is 96x144" % d)
 	_check(hurtbox.monitorable, "hurtbox open before i-frames")
 	await _frames(5)
 	_check(not hurtbox.monitorable, "hurtbox closed during i-frames")

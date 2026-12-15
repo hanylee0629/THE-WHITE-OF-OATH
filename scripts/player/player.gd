@@ -30,6 +30,9 @@ const SHEETS := {
 	# 36 game frames = the 0.6s animation: 15 windup, 9 active (hitbox 15-24), 12 recovery
 	"attack_heavy": {"path": "res://assets/sprites/player/player_attack_heavy.png", "frames": 7, "fps": 60.0,
 			"durations": [4, 5, 6, 3, 3, 3, 12], "loop": false},
+	# 24 game frames = the 0.4s animation: crouch, then tumble while invincible (3-15), then recover
+	"dodge": {"path": "res://assets/sprites/player/player_dodge.png", "frames": 5, "fps": 60.0,
+			"durations": [3, 5, 5, 5, 6], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
