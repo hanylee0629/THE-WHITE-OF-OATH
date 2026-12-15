@@ -50,12 +50,12 @@ Do not immediately start coding.
 | Main Focus | Story-driven RPG |
 | Combat Style | Soulslike |
 | Visual Style | 2D Pixel Art |
-| Camera | Quarter-view / Isometric-style perspective |
+| Camera | CONFIRMED: 3/4 top-down (square tiles, angled view; not isometric diamond tiles) |
 | Combat | Real-time Action Combat |
 | World | Medieval Fantasy |
 | Main Themes | Oath, Loyalty, Sacrifice, Love, Responsibility, Memory |
 | Platform | UNDECIDED |
-| Engine | UNDECIDED |
+| Engine | CONFIRMED: Godot 4 (exact version UNDECIDED) |
 
 ## 1.2 Core Concept
 
