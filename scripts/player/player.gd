@@ -18,6 +18,13 @@ const PARRY_COST := 15.0
 const PARRY_POSTURE_DAMAGE := 30.0 # sent to the parried attacker's on_parried()
 const HITBOX_REACH := 22.0
 const RESPAWN_DELAY := 120 # physics frames between death and respawn
+const CELL := 64 # sprite frame size (docs/SPRITE_SPEC.md)
+# Strips: frames across, directions down (down, up, side). Rows not drawn yet fall back to down.
+const SHEETS := {
+	"idle": {"path": "res://assets/sprites/player/player_idle.png", "frames": 4, "fps": 4.0},
+	"walk": {"path": "res://assets/sprites/player/player_walk.png", "frames": 6, "fps": 10.0},
+}
+const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
 const ATTACKS := {
 	"light": {"anim": &"attack_light", "damage": 10.0, "posture": 8.0, "knockback": 60.0, "hitstun": 12, "stamina": 15.0},
@@ -39,6 +46,7 @@ var _hitstun_left := 0
 var _dead_left := 0
 
 @onready var stamina: Stamina = $Stamina
+@onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _marker: Polygon2D = $FacingMarker
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -47,6 +55,7 @@ var _dead_left := 0
 
 func _ready() -> void:
 	respawn_position = global_position
+	_sprite.sprite_frames = _build_frames()
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hurtbox.hit_received.connect(_on_hit)
 
@@ -86,19 +95,52 @@ func _physics_process(_delta: float) -> void:
 				elif Input.is_action_just_pressed("attack_heavy"):
 					_attack("heavy")
 	_marker.position = Vector2(0, -24) + facing * 14.0
+	_update_sprite()
 
 
 ## Animation name for the current state; 4 directions with side mirrored via is_flipped().
 func animation_name() -> String:
-	var dir := "side" if facing.x != 0.0 else ("up" if facing.y < 0.0 else "down")
 	if state != State.FREE:
-		return "%s_%s" % [_current_anim, dir]
+		return "%s_%s" % [_current_anim, _dir()]
 	var motion := "walk" if velocity != Vector2.ZERO else "idle"
-	return "%s_%s" % [motion, dir]
+	return "%s_%s" % [motion, _dir()]
 
 
 func is_flipped() -> bool:
 	return facing.x < 0.0
+
+
+func _dir() -> String:
+	return "side" if facing.x != 0.0 else ("up" if facing.y < 0.0 else "down")
+
+
+# Slices the strips into "<motion>_<dir>" animations.
+func _build_frames() -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	sf.remove_animation(&"default")
+	for motion in SHEETS:
+		var s: Dictionary = SHEETS[motion]
+		var tex: Texture2D = load(s["path"])
+		for row in tex.get_height() / CELL:
+			var n := "%s_%s" % [motion, DIRS[row]]
+			sf.add_animation(n)
+			sf.set_animation_speed(n, s["fps"])
+			for i in s["frames"]:
+				var f := AtlasTexture.new()
+				f.atlas = tex
+				f.region = Rect2(i * CELL, row * CELL, CELL, CELL)
+				sf.add_frame(n, f)
+	return sf
+
+
+# Idle/walk have sprites; other states show idle until their art exists.
+func _update_sprite() -> void:
+	var n := animation_name() if state == State.FREE else "idle_" + _dir()
+	if not _sprite.sprite_frames.has_animation(n):
+		n = n.get_slice("_", 0) + "_down"
+	if _sprite.animation != n or not _sprite.is_playing():
+		_sprite.play(n)
+	_sprite.flip_h = is_flipped()
 
 
 ## Called by the dodge animation to start and stop the roll's movement.

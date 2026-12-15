@@ -129,9 +129,9 @@ collision_mask = 1
 motion_mode = 1
 script = ExtResource("1_player")
 
-[node name="Body" type="Polygon2D" parent="."]
-color = Color(0.6039216, 0.48235294, 0.36078432, 1)
-polygon = PackedVector2Array(-16, -48, 16, -48, 16, 0, -16, 0)
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+centered = false
+offset = Vector2(-32, -56)
 
 [node name="FacingMarker" type="Polygon2D" parent="."]
 color = Color(0.9411765, 0.84705883, 0.5647059, 1)

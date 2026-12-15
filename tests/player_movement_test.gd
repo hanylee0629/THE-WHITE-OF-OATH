@@ -13,6 +13,9 @@ func _initialize() -> void:
 
 	# idle
 	_check(player.animation_name() == "idle_down", "starts idle facing down")
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
+	_check(sprite.animation == &"idle_down" and sprite.is_playing(), "idle sprite plays")
+	_check(sprite.sprite_frames.get_frame_count(&"walk_down") == 6, "walk strip sliced into 6 frames")
 
 	# moves right and faces side
 	var start := player.position
@@ -26,6 +29,8 @@ func _initialize() -> void:
 	# left is mirrored
 	Input.action_press("move_left")
 	await _frames(5)
+	_check(sprite.animation == &"walk_down", "walk sprite falls back to down (no side art yet)")
+	_check(sprite.flip_h, "sprite mirrored when facing left")
 	Input.action_release("move_left")
 	_check(player.is_flipped(), "left is flipped")
 
