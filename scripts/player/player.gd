@@ -1,14 +1,20 @@
 class_name Player
 extends CharacterBody2D
-## Top-down player: movement, light/heavy attacks, and dodge.
+## Top-down player: movement, attacks, dodge, stamina, taking hits, death, and respawn.
 ## Visuals are placeholders until real sprites exist.
 
-enum State { FREE, ATTACK, DODGE }
+signal hp_changed(value: float, maximum: float)
+signal died
+signal respawned
 
+enum State { FREE, ATTACK, DODGE, HIT, DEAD }
+
+const MAX_HP := 100.0
 const SPEED := 90.0 # px/s on the 640x360 viewport (about 2.8 tiles/s)
 const DODGE_SPEED := 180.0
 const DODGE_COST := 25.0
 const HITBOX_REACH := 22.0
+const RESPAWN_DELAY := 120 # physics frames between death and respawn
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
 const ATTACKS := {
 	"light": {"anim": &"attack_light", "damage": 10.0, "posture": 8.0, "knockback": 60.0, "hitstun": 12, "stamina": 15.0},
@@ -17,10 +23,16 @@ const ATTACKS := {
 
 var facing := Vector2.DOWN # always one of the four cardinal directions
 var state := State.FREE
+var hp := MAX_HP
+var respawn_position := Vector2.ZERO
 
 var _current_anim := &""
 var _dodge_dir := Vector2.ZERO
 var _dodge_moving := false
+var _knockback := Vector2.ZERO
+var _hitstun_total := 1
+var _hitstun_left := 0
+var _dead_left := 0
 
 @onready var stamina: Stamina = $Stamina
 @onready var _marker: Polygon2D = $FacingMarker
@@ -30,7 +42,9 @@ var _dodge_moving := false
 
 
 func _ready() -> void:
+	respawn_position = global_position
 	_anim.animation_finished.connect(_on_animation_finished)
+	_hurtbox.hit_received.connect(_on_hit)
 
 
 func _physics_process(_delta: float) -> void:
@@ -40,6 +54,17 @@ func _physics_process(_delta: float) -> void:
 		State.DODGE:
 			velocity = _dodge_dir * DODGE_SPEED if _dodge_moving else Vector2.ZERO
 			move_and_slide()
+		State.HIT:
+			velocity = _knockback * (float(_hitstun_left) / _hitstun_total) # fades out
+			move_and_slide()
+			_hitstun_left -= 1
+			if _hitstun_left <= 0:
+				state = State.FREE
+		State.DEAD:
+			velocity = Vector2.ZERO
+			_dead_left -= 1
+			if _dead_left <= 0:
+				_respawn()
 		State.FREE:
 			var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 			velocity = input * SPEED
@@ -75,6 +100,18 @@ func set_dodge_motion(moving: bool) -> void:
 	_dodge_moving = moving
 
 
+## Called by a checkpoint: makes it the respawn point and restores hp and stamina.
+func rest_at(point: Vector2) -> void:
+	respawn_position = point
+	_restore()
+
+
+func _restore() -> void:
+	hp = MAX_HP
+	stamina.refill()
+	hp_changed.emit(hp, MAX_HP)
+
+
 func _attack(kind: String) -> void:
 	var a: Dictionary = ATTACKS[kind]
 	stamina.spend(a["stamina"])
@@ -95,6 +132,47 @@ func _dodge(input: Vector2) -> void:
 	state = State.DODGE
 	_current_anim = &"dodge"
 	_anim.play(_current_anim)
+
+
+func _on_hit(hit: HitData) -> void:
+	if state == State.DEAD:
+		return
+	hp = maxf(hp - hit.damage, 0.0)
+	hp_changed.emit(hp, MAX_HP)
+	_interrupt()
+	if hp == 0.0:
+		_die()
+		return
+	state = State.HIT
+	_current_anim = &"hit"
+	_knockback = hit.knockback
+	_hitstun_total = maxi(hit.hitstun, 1)
+	_hitstun_left = _hitstun_total
+
+
+func _die() -> void:
+	state = State.DEAD
+	_current_anim = &"death"
+	_hurtbox.set_active(false)
+	_dead_left = RESPAWN_DELAY
+	died.emit()
+
+
+func _respawn() -> void:
+	global_position = respawn_position
+	facing = Vector2.DOWN
+	_restore()
+	_hurtbox.set_active(true)
+	state = State.FREE
+	respawned.emit()
+
+
+# Cancels whatever the player was doing when a hit lands.
+func _interrupt() -> void:
+	_anim.stop()
+	_hitbox.stop()
+	_hurtbox.set_active(true)
+	_dodge_moving = false
 
 
 func _on_animation_finished(_name: StringName) -> void:
