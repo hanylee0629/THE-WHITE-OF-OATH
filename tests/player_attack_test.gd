@@ -44,11 +44,19 @@ func _initialize() -> void:
 	for i in frames.get_frame_count(&"attack_light_down"):
 		total += frames.get_frame_duration(&"attack_light_down", i)
 	_check(is_equal_approx(total / frames.get_animation_speed(&"attack_light_down"), 0.4), "attack sprite lasts 0.4s like the animation")
+	for d in ["down", "up", "side"]:
+		_check(frames.get_frame_count("attack_heavy_" + d) == 7, "attack_heavy_%s has 7 frames" % d)
+		_check(frames.get_frame_texture("attack_heavy_" + d, 0).get_size() == Vector2(96, 144), "attack_heavy_%s frame is 96x144" % d)
+	total = 0.0
+	for i in frames.get_frame_count(&"attack_heavy_down"):
+		total += frames.get_frame_duration(&"attack_heavy_down", i)
+	_check(is_equal_approx(total / frames.get_animation_speed(&"attack_heavy_down"), 0.6), "heavy sprite lasts 0.6s like the animation")
 
 	# heavy attack
 	dummy.hp = 100.0
 	dummy.hit_count = 0
 	await _press("attack_heavy")
+	_check(sprite.animation == &"attack_heavy_side" and sprite.is_playing(), "heavy attack sprite plays")
 	await _frames(40)
 	_check(dummy.hp == 75.0 and dummy.hit_count == 1, "heavy attack hits once for 25 (hp=%.0f)" % dummy.hp)
 	_check(dummy.last_hit.hitstun == 24, "heavy hitstun")
