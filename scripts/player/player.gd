@@ -23,6 +23,9 @@ const CELL := 64 # sprite frame size (docs/SPRITE_SPEC.md)
 const SHEETS := {
 	"idle": {"path": "res://assets/sprites/player/player_idle.png", "frames": 4, "fps": 4.0},
 	"walk": {"path": "res://assets/sprites/player/player_walk.png", "frames": 6, "fps": 10.0},
+	# fps 60 with durations in game frames, so the sprite lasts as long as the 0.4s animation
+	"attack_light": {"path": "res://assets/sprites/player/player_attack_light.png", "frames": 5, "fps": 60.0,
+			"durations": [3, 3, 3, 3, 12], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
@@ -56,6 +59,7 @@ var _dead_left := 0
 func _ready() -> void:
 	respawn_position = global_position
 	_sprite.sprite_frames = _build_frames()
+	_sprite.play(&"idle_down")
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hurtbox.hit_received.connect(_on_hit)
 
@@ -125,20 +129,21 @@ func _build_frames() -> SpriteFrames:
 			var n := "%s_%s" % [motion, DIRS[row]]
 			sf.add_animation(n)
 			sf.set_animation_speed(n, s["fps"])
+			sf.set_animation_loop(n, s.get("loop", true))
 			for i in s["frames"]:
 				var f := AtlasTexture.new()
 				f.atlas = tex
 				f.region = Rect2(i * CELL, row * CELL, CELL, CELL)
-				sf.add_frame(n, f)
+				sf.add_frame(n, f, s["durations"][i] if s.has("durations") else 1.0)
 	return sf
 
 
-# Idle/walk have sprites; other states show idle until their art exists.
+# States without art yet show idle; a free state with a missing direction falls back to down.
 func _update_sprite() -> void:
-	var n := animation_name() if state == State.FREE else "idle_" + _dir()
+	var n := animation_name()
 	if not _sprite.sprite_frames.has_animation(n):
-		n = n.get_slice("_", 0) + "_down"
-	if _sprite.animation != n or not _sprite.is_playing():
+		n = "idle_" + _dir() if state != State.FREE else n.get_slice("_", 0) + "_down"
+	if _sprite.animation != n:
 		_sprite.play(n)
 	_sprite.flip_h = is_flipped()
 
