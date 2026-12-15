@@ -23,6 +23,8 @@ func _initialize() -> void:
 	await _press("attack_light")
 	_check(player.state == Player.State.ATTACK, "light attack starts")
 	_check(player.animation_name() == "attack_light_side", "attack animation name")
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
+	_check(sprite.animation == &"attack_light_side" and sprite.is_playing(), "light attack sprite plays")
 	await _frames(2)
 	_check(dummy.hp == 100.0, "no damage during windup")
 	await _frames(12)
@@ -33,6 +35,12 @@ func _initialize() -> void:
 	_check(player.position == pos, "cannot move during swing")
 	await _frames(20)
 	_check(player.state == Player.State.FREE, "returns to free after swing")
+	_check(sprite.animation == &"idle_side", "sprite returns to idle after swing")
+	var frames := sprite.sprite_frames
+	var total := 0.0
+	for i in frames.get_frame_count(&"attack_light_down"):
+		total += frames.get_frame_duration(&"attack_light_down", i)
+	_check(is_equal_approx(total / frames.get_animation_speed(&"attack_light_down"), 0.4), "attack sprite lasts 0.4s like the animation")
 
 	# heavy attack
 	dummy.hp = 100.0
