@@ -33,6 +33,9 @@ const SHEETS := {
 	# 24 game frames = the 0.4s animation: crouch, then tumble while invincible (3-15), then recover
 	"dodge": {"path": "res://assets/sprites/player/player_dodge.png", "frames": 5, "fps": 60.0,
 			"durations": [3, 5, 5, 5, 6], "loop": false},
+	# 24 game frames = the 0.4s animation: raise (0-3), hold the guard during the parry window (3-12), lower
+	"parry": {"path": "res://assets/sprites/player/player_parry.png", "frames": 3, "fps": 60.0,
+			"durations": [3, 9, 12], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
