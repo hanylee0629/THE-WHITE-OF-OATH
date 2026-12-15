@@ -13,7 +13,7 @@
 
 ## A: 플레이어 (담당자: hanylee0629)
 
-- [~] 플레이어 스프라이트 제작 (규격 제안: `docs/SPRITE_SPEC.md`. 1차: 아래 방향 idle 4장, walk 6장 완료(`assets/sprites/player/`, 임시 수준이라 다듬을 예정). 위/옆 방향, 공격, 회피, 패리, 피격, 사망은 남음. `player.tscn`에 연결 완료: idle/walk만 재생, 위/옆 줄이 없으면 아래 줄로 대체, 왼쪽은 반전, 다른 동작 중에는 idle을 보여 줌)
+- [~] 플레이어 스프라이트 제작 (규격 제안: `docs/SPRITE_SPEC.md`. 1차: 아래/위/옆 방향 idle 4장, walk 6장 완료(`assets/sprites/player/`, 임시 수준이라 다듬을 예정). 공격, 회피, 패리, 피격, 사망은 남음. `player.tscn`에 연결 완료: idle/walk만 재생, 시트에 없는 방향 줄은 아래 줄로 대체, 왼쪽은 반전, 다른 동작 중에는 idle을 보여 줌)
 - [~] 8방향 이동, 대기/걷기 애니메이션 (이동·방향 전환·충돌은 완료, 스프라이트와 실제 애니메이션은 아트 대기. 확인: `scenes/dev/player_test.tscn`)
 - [~] 약공격과 강공격 (판정, 타이밍, 이동 잠금은 완료. 공격 스프라이트와 애니메이션은 아트 대기. 확인: `scenes/dev/combat_test.tscn`, 키: J 약, K 강)
 - [~] 회피 (무적 프레임 포함) (이동, 무적 구간, 행동 제한은 완료. 스프라이트와 애니메이션은 아트 대기. 확인: `scenes/dev/player_test.tscn`, 키: Space)
