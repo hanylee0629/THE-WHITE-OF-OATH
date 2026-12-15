@@ -18,6 +18,8 @@ func _initialize() -> void:
 	_check(sprite.sprite_frames.get_frame_count(&"walk_down") == 6, "walk strip sliced into 6 frames")
 	for n in ["idle_down", "idle_up", "idle_side", "walk_down", "walk_up", "walk_side"]:
 		_check(sprite.sprite_frames.has_animation(n), "has " + n)
+		# new art and the padded legacy sheets must share one frame size so the feet stay put
+		_check(sprite.sprite_frames.get_frame_texture(n, 0).get_size() == Vector2(96, 144), n + " frame is 96x144")
 
 	# moves right and faces side
 	var start := player.position
