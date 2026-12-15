@@ -37,6 +37,9 @@ func _initialize() -> void:
 	_check(player.state == Player.State.FREE, "returns to free after swing")
 	_check(sprite.animation == &"idle_side", "sprite returns to idle after swing")
 	var frames := sprite.sprite_frames
+	for d in ["down", "up", "side"]:
+		_check(frames.get_frame_count("attack_light_" + d) == 5, "attack_light_%s has 5 frames" % d)
+		_check(frames.get_frame_texture("attack_light_" + d, 0).get_size() == Vector2(96, 144), "attack_light_%s frame is 96x144" % d)
 	var total := 0.0
 	for i in frames.get_frame_count(&"attack_light_down"):
 		total += frames.get_frame_duration(&"attack_light_down", i)

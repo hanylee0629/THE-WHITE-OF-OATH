@@ -20,16 +20,13 @@ const HITBOX_REACH := 30.0
 const HITBOX_Y := -30.0 # hitbox center height above the feet
 const RESPAWN_DELAY := 120 # physics frames between death and respawn
 const CELL := Vector2i(96, 144) # sprite frame size, feet at (48,100) (docs/SPRITE_SPEC.md)
-# shortcut: sheets still at the old 64x72 size ("legacy") are padded into the new cell; redraw and drop the flag.
-const LEGACY_CELL := Vector2i(64, 72)
-const LEGACY_MARGIN := Rect2(16, 44, 32, 72) # old feet (32,56) land on the new feet (48,100)
 # Strips: frames across, directions down (down, up, side). Rows not drawn yet fall back to down.
 const SHEETS := {
 	"idle": {"path": "res://assets/sprites/player/player_idle.png", "frames": 4, "fps": 4.0},
 	"walk": {"path": "res://assets/sprites/player/player_walk.png", "frames": 6, "fps": 10.0},
 	# fps 60 with durations in game frames, so the sprite lasts as long as the 0.4s animation
 	"attack_light": {"path": "res://assets/sprites/player/player_attack_light.png", "frames": 5, "fps": 60.0,
-			"durations": [3, 3, 3, 3, 12], "loop": false, "legacy": true},
+			"durations": [3, 3, 3, 3, 12], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
@@ -129,8 +126,7 @@ func _build_frames() -> SpriteFrames:
 	for motion in SHEETS:
 		var s: Dictionary = SHEETS[motion]
 		var tex: Texture2D = load(s["path"])
-		var cell: Vector2i = LEGACY_CELL if s.get("legacy", false) else CELL
-		for row in tex.get_height() / cell.y:
+		for row in tex.get_height() / CELL.y:
 			var n := "%s_%s" % [motion, DIRS[row]]
 			sf.add_animation(n)
 			sf.set_animation_speed(n, s["fps"])
@@ -138,9 +134,7 @@ func _build_frames() -> SpriteFrames:
 			for i in s["frames"]:
 				var f := AtlasTexture.new()
 				f.atlas = tex
-				f.region = Rect2(i * cell.x, row * cell.y, cell.x, cell.y)
-				if s.get("legacy", false):
-					f.margin = LEGACY_MARGIN
+				f.region = Rect2(i * CELL.x, row * CELL.y, CELL.x, CELL.y)
 				sf.add_frame(n, f, s["durations"][i] if s.has("durations") else 1.0)
 	return sf
 
