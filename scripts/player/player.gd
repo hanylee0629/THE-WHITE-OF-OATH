@@ -6,13 +6,16 @@ extends CharacterBody2D
 signal hp_changed(value: float, maximum: float)
 signal died
 signal respawned
+signal parried(hit: HitData)
 
-enum State { FREE, ATTACK, DODGE, HIT, DEAD }
+enum State { FREE, ATTACK, DODGE, HIT, DEAD, PARRY }
 
 const MAX_HP := 100.0
 const SPEED := 90.0 # px/s on the 640x360 viewport (about 2.8 tiles/s)
 const DODGE_SPEED := 180.0
 const DODGE_COST := 25.0
+const PARRY_COST := 15.0
+const PARRY_POSTURE_DAMAGE := 30.0 # sent to the parried attacker's on_parried()
 const HITBOX_REACH := 22.0
 const RESPAWN_DELAY := 120 # physics frames between death and respawn
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
@@ -29,6 +32,7 @@ var respawn_position := Vector2.ZERO
 var _current_anim := &""
 var _dodge_dir := Vector2.ZERO
 var _dodge_moving := false
+var _parry_active := false
 var _knockback := Vector2.ZERO
 var _hitstun_total := 1
 var _hitstun_left := 0
@@ -49,8 +53,8 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	match state:
-		State.ATTACK:
-			velocity = Vector2.ZERO # committed to the swing
+		State.ATTACK, State.PARRY:
+			velocity = Vector2.ZERO # committed to the swing or parry
 		State.DODGE:
 			velocity = _dodge_dir * DODGE_SPEED if _dodge_moving else Vector2.ZERO
 			move_and_slide()
@@ -75,6 +79,8 @@ func _physics_process(_delta: float) -> void:
 			if stamina.can_act():
 				if Input.is_action_just_pressed("dodge"):
 					_dodge(input)
+				elif Input.is_action_just_pressed("parry"):
+					_parry()
 				elif Input.is_action_just_pressed("attack_light"):
 					_attack("light")
 				elif Input.is_action_just_pressed("attack_heavy"):
@@ -98,6 +104,11 @@ func is_flipped() -> bool:
 ## Called by the dodge animation to start and stop the roll's movement.
 func set_dodge_motion(moving: bool) -> void:
 	_dodge_moving = moving
+
+
+## Called by the parry animation to open and close the parry window.
+func set_parry_window(active: bool) -> void:
+	_parry_active = active
 
 
 ## Called by a checkpoint: makes it the respawn point and restores hp and stamina.
@@ -134,8 +145,21 @@ func _dodge(input: Vector2) -> void:
 	_anim.play(_current_anim)
 
 
+func _parry() -> void:
+	stamina.spend(PARRY_COST)
+	state = State.PARRY
+	_current_anim = &"parry"
+	_anim.play(_current_anim)
+
+
 func _on_hit(hit: HitData) -> void:
 	if state == State.DEAD:
+		return
+	if _parry_active and hit.can_parry:
+		parried.emit(hit)
+		# The attacker decides what a parry does to it (posture damage, stagger).
+		if hit.attacker and hit.attacker.has_method("on_parried"):
+			hit.attacker.on_parried(PARRY_POSTURE_DAMAGE)
 		return
 	hp = maxf(hp - hit.damage, 0.0)
 	hp_changed.emit(hp, MAX_HP)
@@ -173,12 +197,14 @@ func _interrupt() -> void:
 	_hitbox.stop()
 	_hurtbox.set_active(true)
 	_dodge_moving = false
+	_parry_active = false
 
 
 func _on_animation_finished(_name: StringName) -> void:
 	_hitbox.stop()
 	_hurtbox.set_active(true)
 	_dodge_moving = false
+	_parry_active = false
 	state = State.FREE
 
 

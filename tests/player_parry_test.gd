@@ -1,0 +1,114 @@
+extends SceneTree
+## Headless check for the player's parry window and the on_parried hook.
+## Run: godot --headless --fixed-fps 60 --path <project> -s res://tests/player_parry_test.gd
+
+var _fails := 0
+
+
+func _initialize() -> void:
+	var scene: Node = load("res://scenes/dev/player_test.tscn").instantiate()
+	root.add_child(scene)
+	var player: Player = scene.get_node("Player")
+	await _frames(2)
+
+	# an enemy whose Hitbox reports it as the attacker and records on_parried calls
+	var enemy_root := Node2D.new()
+	var script := GDScript.new()
+	script.source_code = "extends Node2D\nvar parried := []\nfunc on_parried(p):\n\tparried.append(p)\n"
+	script.reload()
+	enemy_root.set_script(script)
+	scene.add_child(enemy_root)
+	var enemy := Hitbox.new()
+	enemy.collision_layer = 64
+	enemy.collision_mask = 8
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(600, 600)
+	shape.shape = rect
+	enemy.add_child(shape)
+	enemy_root.add_child(enemy)
+	enemy.owner = enemy_root
+	enemy_root.global_position = player.global_position + Vector2(-100, 0)
+	enemy.damage = 20.0
+	await _frames(1)
+
+	var parry_signals := []
+	player.parried.connect(func(h): parry_signals.append(h))
+
+	# parry costs stamina and commits the player
+	await _press("parry")
+	_check(player.state == Player.State.PARRY, "parry starts")
+	_check(player.animation_name() == "parry_down", "parry animation name")
+	_check(player.stamina.value == 85.0, "parry costs 15 (value=%.0f)" % player.stamina.value)
+
+	# a parryable hit inside the window is parried: no damage, no stagger, attacker notified
+	await _frames(5) # the window opens a few frames into the animation
+	enemy.start()
+	await _frames(4)
+	_check(player.hp == 100.0, "no damage when parried (hp=%.0f)" % player.hp)
+	_check(player.state == Player.State.PARRY, "still in parry after a parry")
+	_check(parry_signals.size() == 1, "parried signal")
+	_check(enemy_root.parried == [Player.PARRY_POSTURE_DAMAGE], "attacker told to take posture damage")
+	enemy.stop()
+	await _frames(30)
+	_check(player.state == Player.State.FREE, "parry ends")
+
+	# a hit after the window closes lands
+	await _press("parry")
+	await _frames(14)
+	await _hit(enemy)
+	_check(player.hp == 80.0, "hit after the window lands (hp=%.0f)" % player.hp)
+	_check(enemy_root.parried.size() == 1, "attacker not notified without a parry")
+	enemy.stop()
+	await _frames(40)
+
+	# an unparryable hit lands even inside the window
+	enemy.can_parry = false
+	await _press("parry")
+	await _frames(5)
+	enemy.start()
+	await _frames(4)
+	_check(player.hp == 60.0, "unparryable hit lands (hp=%.0f)" % player.hp)
+	enemy.stop()
+	await _frames(40)
+	enemy.can_parry = true
+
+	# the window does not linger after the parry ends
+	await _hit(enemy)
+	_check(player.hp == 40.0, "no lingering parry window (hp=%.0f)" % player.hp)
+	enemy.stop()
+	await _frames(40)
+
+	# exhausted: cannot parry
+	player.stamina.spend(1000.0)
+	await _press("parry")
+	_check(player.state == Player.State.FREE, "no parry while exhausted")
+
+	print("RESULT: ", "PASS" if _fails == 0 else "FAIL (%d)" % _fails)
+	quit(_fails)
+
+
+# Fires a fresh swing; the hit lands a frame or two later.
+func _hit(enemy: Hitbox) -> void:
+	enemy.stop()
+	await _frames(2)
+	enemy.start()
+	await _frames(3)
+
+
+func _press(action: String) -> void:
+	Input.action_press(action)
+	await physics_frame
+	Input.action_release(action)
+	await physics_frame
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _check(ok: bool, label: String) -> void:
+	print(("ok   " if ok else "FAIL ") + label)
+	if not ok:
+		_fails += 1
