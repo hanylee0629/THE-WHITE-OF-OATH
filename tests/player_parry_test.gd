@@ -39,6 +39,16 @@ func _initialize() -> void:
 	await _press("parry")
 	_check(player.state == Player.State.PARRY, "parry starts")
 	_check(player.animation_name() == "parry_down", "parry animation name")
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
+	_check(sprite.animation == &"parry_down" and sprite.is_playing(), "parry sprite plays")
+	var frames := sprite.sprite_frames
+	var total := 0.0
+	for i in frames.get_frame_count(&"parry_down"):
+		total += frames.get_frame_duration(&"parry_down", i)
+	_check(is_equal_approx(total / frames.get_animation_speed(&"parry_down"), 0.4), "parry sprite lasts 0.4s like the animation")
+	for d in ["down", "up", "side"]:
+		_check(frames.get_frame_count("parry_" + d) == 3, "parry_%s has 3 frames" % d)
+		_check(frames.get_frame_texture("parry_" + d, 0).get_size() == Vector2(96, 144), "parry_%s frame is 96x144" % d)
 	_check(player.stamina.value == 85.0, "parry costs 15 (value=%.0f)" % player.stamina.value)
 
 	# a parryable hit inside the window is parried: no damage, no stagger, attacker notified
