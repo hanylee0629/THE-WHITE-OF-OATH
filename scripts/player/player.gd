@@ -27,6 +27,9 @@ const SHEETS := {
 	# fps 60 with durations in game frames, so the sprite lasts as long as the 0.4s animation
 	"attack_light": {"path": "res://assets/sprites/player/player_attack_light.png", "frames": 5, "fps": 60.0,
 			"durations": [3, 3, 3, 3, 12], "loop": false},
+	# 36 game frames = the 0.6s animation: 15 windup, 9 active (hitbox 15-24), 12 recovery
+	"attack_heavy": {"path": "res://assets/sprites/player/player_attack_heavy.png", "frames": 7, "fps": 60.0,
+			"durations": [4, 5, 6, 3, 3, 3, 12], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
