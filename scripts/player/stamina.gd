@@ -23,6 +23,15 @@ func can_act() -> bool:
 	return not exhausted and value > 0.0
 
 
+func refill() -> void:
+	value = MAX
+	_delay = 0
+	if exhausted:
+		exhausted = false
+		exhausted_changed.emit(false)
+	changed.emit(value, MAX)
+
+
 func spend(cost: float) -> void:
 	value = maxf(value - cost, 0.0)
 	_delay = REGEN_DELAY

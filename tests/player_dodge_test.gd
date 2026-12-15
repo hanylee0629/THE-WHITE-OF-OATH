@@ -48,7 +48,7 @@ func _initialize() -> void:
 	await _frames(3)
 	_check(hits.size() == 1, "attacker hits an open hurtbox")
 	attacker.stop()
-	await _frames(2)
+	await _frames(20) # let the hit stagger end
 	hits.clear()
 	await _press("dodge")
 	await _frames(4)
@@ -64,7 +64,7 @@ func _initialize() -> void:
 	await _frames(3)
 	_check(hits.size() == 1, "a new swing after i-frames lands (hits=%d)" % hits.size())
 	attacker.stop()
-	await _frames(5)
+	await _frames(20) # let the hit stagger end
 
 	# no input: step back from facing (facing is right, so move left)
 	player.position = Vector2.ZERO
