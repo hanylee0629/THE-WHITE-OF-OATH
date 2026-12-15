@@ -55,7 +55,7 @@ Do not immediately start coding.
 | World | Medieval Fantasy |
 | Main Themes | Oath, Loyalty, Sacrifice, Love, Responsibility, Memory |
 | Platform | UNDECIDED |
-| Engine | CONFIRMED: Godot 4 (exact version UNDECIDED) |
+| Engine | CONFIRMED: Godot 4.7.2 |
 
 ## 1.2 Core Concept
 

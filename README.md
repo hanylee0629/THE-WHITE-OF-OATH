@@ -11,7 +11,7 @@
 
 ## 개발 환경
 
-- 엔진: Godot 4 (정확한 버전은 미정)
+- 엔진: Godot 4.7.2
 - 대용량 에셋(이미지, 음원, 폰트)은 Git LFS로 관리합니다. 클론 전에 `git lfs install`을 실행하세요.
 - 줄바꿈은 LF로 통일합니다(`.gitattributes`).
 
