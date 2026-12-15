@@ -18,6 +18,7 @@
 | 충돌 레이어 | 7개 (World, PlayerBody, EnemyBody, PlayerHurtbox, EnemyHurtbox, PlayerHitbox, EnemyHitbox) |
 | 피격 정보 | `HitData`: damage, posture_damage, knockback, hitstun, can_parry, attacker |
 | 시간 단위 | 프레임 (60fps 기준) |
+| 색 팔레트 | 따뜻한 폐허(Warm Ruin) 14색. 상세는 [PALETTE.md](PALETTE.md), 파일은 `assets/palette/` |
 | 협업 방식 | 직군(디자인/개발)이 아니라 기능 단위로 분담 |
 | 저장소 | 공개, 라이선스는 All rights reserved |
 
@@ -39,7 +40,7 @@
 
 - 게임 제목 (이전 제목은 바뀔 예정)
 - 스토리, 인물, 세계관 전체
-- 분위기 참고 이미지와 색 팔레트
+- 분위기 참고 이미지 (필요할 때)
 - 무기 종류, 성장 시스템, 마법 시스템
 - 월드 구조, 보스 구성
 - 플랫폼
