@@ -26,7 +26,7 @@ const LEGACY_MARGIN := Rect2(16, 44, 32, 72) # old feet (32,56) land on the new 
 # Strips: frames across, directions down (down, up, side). Rows not drawn yet fall back to down.
 const SHEETS := {
 	"idle": {"path": "res://assets/sprites/player/player_idle.png", "frames": 4, "fps": 4.0},
-	"walk": {"path": "res://assets/sprites/player/player_walk.png", "frames": 6, "fps": 10.0, "legacy": true},
+	"walk": {"path": "res://assets/sprites/player/player_walk.png", "frames": 6, "fps": 10.0},
 	# fps 60 with durations in game frames, so the sprite lasts as long as the 0.4s animation
 	"attack_light": {"path": "res://assets/sprites/player/player_attack_light.png", "frames": 5, "fps": 60.0,
 			"durations": [3, 3, 3, 3, 12], "loop": false, "legacy": true},
