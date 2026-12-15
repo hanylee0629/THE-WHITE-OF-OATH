@@ -18,7 +18,7 @@ const PARRY_COST := 15.0
 const PARRY_POSTURE_DAMAGE := 30.0 # sent to the parried attacker's on_parried()
 const HITBOX_REACH := 22.0
 const RESPAWN_DELAY := 120 # physics frames between death and respawn
-const CELL := 64 # sprite frame size (docs/SPRITE_SPEC.md)
+const CELL := Vector2i(64, 72) # sprite frame size (docs/SPRITE_SPEC.md)
 # Strips: frames across, directions down (down, up, side). Rows not drawn yet fall back to down.
 const SHEETS := {
 	"idle": {"path": "res://assets/sprites/player/player_idle.png", "frames": 4, "fps": 4.0},
@@ -125,7 +125,7 @@ func _build_frames() -> SpriteFrames:
 	for motion in SHEETS:
 		var s: Dictionary = SHEETS[motion]
 		var tex: Texture2D = load(s["path"])
-		for row in tex.get_height() / CELL:
+		for row in tex.get_height() / CELL.y:
 			var n := "%s_%s" % [motion, DIRS[row]]
 			sf.add_animation(n)
 			sf.set_animation_speed(n, s["fps"])
@@ -133,7 +133,7 @@ func _build_frames() -> SpriteFrames:
 			for i in s["frames"]:
 				var f := AtlasTexture.new()
 				f.atlas = tex
-				f.region = Rect2(i * CELL, row * CELL, CELL, CELL)
+				f.region = Rect2(i * CELL.x, row * CELL.y, CELL.x, CELL.y)
 				sf.add_frame(n, f, s["durations"][i] if s.has("durations") else 1.0)
 	return sf
 
