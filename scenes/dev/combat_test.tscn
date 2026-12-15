@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/dev/dummy.tscn" id="2_dummy"]
+
+[node name="CombatTest" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+color = Color(0.10196079, 0.07450981, 0.06666667, 1)
+polygon = PackedVector2Array(-640, -360, 640, -360, 640, 360, -640, 360)
+
+[node name="Dummy" parent="." instance=ExtResource("2_dummy")]
+position = Vector2(40, 0)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -24)
