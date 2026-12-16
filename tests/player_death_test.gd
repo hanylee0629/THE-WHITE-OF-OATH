@@ -34,6 +34,12 @@ func _initialize() -> void:
 	_check(player.hp == 70.0, "hit costs hp (hp=%.0f)" % player.hp)
 	_check(player.state == Player.State.HIT, "hit staggers")
 	_check(player.animation_name().begins_with("hit_"), "hit animation name")
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
+	_check(sprite.animation.begins_with("hit_") and sprite.is_playing(), "hit sprite plays")
+	var frames := sprite.sprite_frames
+	for d in ["down", "up", "side"]:
+		_check(frames.get_frame_count("hit_" + d) == 2, "hit_%s has 2 frames" % d)
+		_check(frames.get_frame_texture("hit_" + d, 0).get_size() == Vector2(96, 144), "hit_%s frame is 96x144" % d)
 	await _frames(20)
 	_check(player.state == Player.State.FREE, "stagger ends")
 	_check(player.global_position.x > start.x + 2.0, "knocked away from the hit (x=%.1f)" % player.global_position.x)
@@ -83,6 +89,12 @@ func _initialize() -> void:
 	await _hit(enemy, 500.0)
 	_check(player.state == Player.State.DEAD and player.hp == 0.0, "lethal hit kills")
 	_check(died_count[0] == 1, "died signal")
+	_check(sprite.animation.begins_with("death_"), "death sprite plays (%s)" % sprite.animation)
+	_check(frames.get_frame_count(&"death_down") == 6 and not frames.has_animation(&"death_up"), "death has 6 frames, down only")
+	var dtotal := 0.0
+	for i in frames.get_frame_count(&"death_down"):
+		dtotal += frames.get_frame_duration(&"death_down", i)
+	_check(is_equal_approx(dtotal / frames.get_animation_speed(&"death_down"), 2.0), "death sprite lasts 2s (the respawn delay)")
 	var dead_at := player.global_position
 	await _press("attack_light")
 	Input.action_press("move_left")

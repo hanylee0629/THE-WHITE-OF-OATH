@@ -36,6 +36,12 @@ const SHEETS := {
 	# 24 game frames = the 0.4s animation: raise (0-3), hold the guard during the parry window (3-12), lower
 	"parry": {"path": "res://assets/sprites/player/player_parry.png", "frames": 3, "fps": 60.0,
 			"durations": [3, 9, 12], "loop": false},
+	# hit holds its last frame until the stagger ends (stagger length varies per attack)
+	"hit": {"path": "res://assets/sprites/player/player_hit.png", "frames": 2, "fps": 60.0,
+			"durations": [4, 8], "loop": false},
+	# 120 game frames = RESPAWN_DELAY, then stays on the last frame; one row, other directions use it
+	"death": {"path": "res://assets/sprites/player/player_death.png", "frames": 6, "fps": 60.0,
+			"durations": [8, 12, 12, 12, 16, 60], "loop": false},
 }
 const DIRS := ["down", "up", "side"]
 # Starting values; tune by playtest. Timing lives in the animations (HIT_SPEC).
@@ -148,11 +154,13 @@ func _build_frames() -> SpriteFrames:
 	return sf
 
 
-# States without art yet show idle; a free state with a missing direction falls back to down.
+# A missing direction falls back to down (death is drawn down only); a state with no art shows idle.
 func _update_sprite() -> void:
 	var n := animation_name()
 	if not _sprite.sprite_frames.has_animation(n):
-		n = "idle_" + _dir() if state != State.FREE else n.get_slice("_", 0) + "_down"
+		n = n.get_slice("_", 0) + "_down"
+		if not _sprite.sprite_frames.has_animation(n):
+			n = "idle_" + _dir()
 	if _sprite.animation != n:
 		_sprite.play(n)
 	_sprite.flip_h = is_flipped()
