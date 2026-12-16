@@ -43,6 +43,7 @@ var _frames_left := 0
 var _posture_idle := 0
 var _dir := Vector2.DOWN
 var _chain: Array = []
+var _spawn := Vector2.ZERO
 
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -51,6 +52,8 @@ var _chain: Array = []
 
 
 func _ready() -> void:
+	add_to_group(&"resettable")
+	_spawn = global_position
 	_hurtbox.hit_received.connect(_on_hit)
 	_target = get_node(target_path) if not target_path.is_empty() else get_tree().get_first_node_in_group(&"player") as Node2D
 	_shape.shape = RectangleShape2D.new()
@@ -99,6 +102,20 @@ func start_pattern(pattern_name: StringName) -> void:
 	_hitbox.can_parry = p["parry"]
 	state = State.WINDUP
 	_frames_left = _scaled(p["windup"])
+
+
+## Called when the player rests at a checkpoint. A living boss resets to full; a defeated one stays down.
+func reset() -> void:
+	if state == State.DEAD:
+		return
+	hp = MAX_HP
+	phase = 1
+	_set_posture(0.0)
+	_chain.clear()
+	_hitbox.stop()
+	state = State.IDLE
+	velocity = Vector2.ZERO
+	global_position = _spawn
 
 
 func _chase() -> void:
