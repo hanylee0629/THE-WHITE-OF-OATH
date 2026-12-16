@@ -59,6 +59,8 @@ func _initialize() -> void:
 	boss.posture_broken.connect(func(): broke.append(true))
 	boss.on_parried(Boss.MAX_POSTURE)
 	_check(boss.state == Boss.State.STAGGER and broke.size() == 1, "posture break staggers")
+	await _frames(1)
+	_check(sprite.animation == &"stagger", "stagger plays its sprite (%s)" % sprite.animation)
 	await _frames(Boss.STAGGER + 2)
 	_check(boss.state != Boss.State.STAGGER and boss.posture == 0.0, "stagger ends, posture resets")
 
@@ -70,6 +72,9 @@ func _initialize() -> void:
 	_check(boss.state == Boss.State.DEAD and died.size() == 1, "dies at 0 hp")
 	boss.get_node("Hurtbox").receive_hit(hit)
 	_check(died.size() == 1, "dead boss ignores hits")
+	await _frames(60)
+	_check(sprite.animation == &"death" and sprite.sprite_frames.get_frame_count(&"death") == 4, "death plays its 4 frames")
+	_check(sprite.frame == 3 and not sprite.is_playing(), "the corpse holds the last death frame")
 
 	print("RESULT: ", "PASS" if _fails == 0 else "FAIL")
 	quit(_fails)
