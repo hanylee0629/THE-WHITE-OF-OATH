@@ -2,7 +2,7 @@ class_name Boss
 extends CharacterBody2D
 ## Placeholder boss: three attack patterns and a simple second phase at half hp.
 ## Phase 2 is faster and adds a sweep->slam combo. Numbers are proposals; tune by playing.
-## Sprites are drawn in Pixelorama: idle plus windup/active frames for each pattern.
+## Sprites are drawn in Pixelorama: idle, windup/active frames for each pattern, stagger and death.
 
 signal died
 signal hp_changed(value: float, maximum: float)
@@ -96,6 +96,8 @@ func _anim() -> StringName:
 			return StringName(current + "_windup")
 		State.ACTIVE:
 			return StringName(current + "_active")
+		State.STAGGER:
+			return &"stagger"
 	return &"idle"
 
 
@@ -222,7 +224,8 @@ func _die() -> void:
 	_hitbox.stop()
 	_hurtbox.set_active(false)
 	collision_layer = 0
-	_body.modulate = Color(1, 1, 1, 0.3)
+	_body.modulate = Color.WHITE
+	_body.play(&"death") # holds the last frame, the heap of armor
 	died.emit()
 
 
