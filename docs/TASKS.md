@@ -21,6 +21,10 @@
 - [~] 패리 (플레이어 쪽 판정, 스태미나, 신호, `on_parried` 호출은 완료. 적의 자세 게이지 반응은 B가 `on_parried(posture_damage)`를 구현해야 완성. 패리 스프라이트와 성공 불꽃 효과(`assets/sprites/effects/parry_spark.png`, 5장)는 완료. 히트스톱은 임시 값(0.07초, 속도 5%)으로 구현됨, 느낌은 직접 해보고 조정 필요(`PARRY_HITSTOP_*`). 효과음은 아직 없음. 키: Q)
 - [~] 플레이어 사망과 체크포인트 부활 (체력, 피격 반응, 사망, 체크포인트 저장과 부활은 완료. 사망 시 재화 드랍과 회수는 재화가 정해질 때, 사망 연출 스프라이트 완료. 체크포인트 씬: `scenes/world/checkpoint.tscn`, 키: E)
 
+## 실행
+
+- [x] F5로 테스트 맵 실행, 조작키와 값 조정 위치 문서화 (`docs/HOW_TO_RUN.md`). 실제 화면 확인은 아직 안 함
+
 ## B: 적과 환경 (담당자: tkddjkkk, 친구 확인 필요)
 
 - [~] 테스트 맵 (**A가 먼저 만든 임시 버전, B 확인 필요**: `scenes/dev/test_map.tscn`. 20×12칸 방, 타일 4종(바닥, 금간 바닥, 벽, 핏자국)을 Pixelorama로 그림(`assets/tiles/`), 벽 충돌과 Y-sort 적용, 플레이어·적·체크포인트·HUD 배치. 배치는 `scripts/world/test_map.gd`의 문자열 배열로 수정. 방이 하나뿐이고 장식·조명 없음)
