@@ -67,6 +67,7 @@ var _hitstun_left := 0
 var _dead_left := 0
 
 @onready var stamina: Stamina = $Stamina
+var _hitstops := 0
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _marker: Polygon2D = $FacingMarker
 @onready var _hitbox: Hitbox = $Hitbox
@@ -223,10 +224,21 @@ func _parry() -> void:
 
 
 ## Freezes the game briefly on a parry; the timer ignores time_scale so it always ends.
+## Overlapping hitstops count up so only the last one to end restores time.
 func _hitstop(_hit: HitData) -> void:
+	_hitstops += 1
 	Engine.time_scale = PARRY_HITSTOP_SCALE
 	await get_tree().create_timer(PARRY_HITSTOP_SECONDS, true, false, true).timeout
-	Engine.time_scale = 1.0
+	_hitstops -= 1
+	if _hitstops == 0:
+		Engine.time_scale = 1.0
+
+
+# Leaving the tree mid-hitstop would otherwise leave the whole game slowed.
+func _exit_tree() -> void:
+	if _hitstops > 0:
+		_hitstops = 0
+		Engine.time_scale = 1.0
 
 
 ## A short burst where the blades meet, 5 frames x 2 game frames, removed when done.
