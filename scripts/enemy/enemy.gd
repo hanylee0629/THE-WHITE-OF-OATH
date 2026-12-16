@@ -53,6 +53,17 @@ func _ready() -> void:
 		_target = get_tree().get_first_node_in_group(&"player") as Node2D
 
 
+func _anim() -> StringName:
+	match state:
+		State.CHASE:
+			return &"walk"
+		State.WINDUP:
+			return &"windup"
+		State.ATTACK:
+			return &"strike"
+	return &"idle"
+
+
 func _physics_process(_delta: float) -> void:
 	if state == State.DEAD:
 		return
@@ -76,7 +87,7 @@ func _physics_process(_delta: float) -> void:
 			_tick(State.CHASE, 0)
 		State.STAGGER:
 			_tick(State.CHASE, 0, func(): _set_posture(0.0))
-	_body.play(&"walk" if state == State.CHASE else &"idle")
+	_body.play(_anim())
 	_body.modulate = Color(1, 0.6, 0.6) if state == State.STAGGER else Color.WHITE
 
 
