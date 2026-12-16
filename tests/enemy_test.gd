@@ -13,6 +13,8 @@ func _initialize() -> void:
 	scene.add_child(enemy)
 	enemy.global_position = player.global_position + Vector2(-100, 0)
 	await _frames(2)
+	var sprite: AnimatedSprite2D = enemy.get_node("Body")
+	_check(sprite.sprite_frames.get_frame_count(&"idle") == 2 and sprite.sprite_frames.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48), "idle sprite loads (2 frames of 32x48)")
 
 	# far away: idle
 	enemy.global_position = player.global_position + Vector2(-400, 0)

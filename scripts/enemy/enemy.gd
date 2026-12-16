@@ -37,7 +37,7 @@ var _layer := 0
 
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
-@onready var _body: Polygon2D = $Body
+@onready var _body: AnimatedSprite2D = $Body
 var _bar_fill: ColorRect
 
 
