@@ -1,3 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/dev/test_map.tscn" id="1_map"]
+
 [node name="Main" type="Node2D"]
+
+[node name="TestMap" parent="." instance=ExtResource("1_map")]
