@@ -76,6 +76,9 @@ func _initialize() -> void:
 	kill.damage = 999.0
 	enemy.get_node("Hurtbox").receive_hit(kill)
 	_check(enemy.state == Enemy.State.DEAD and died.size() == 1, "dies at 0 hp")
+	_check(sprite.animation == &"death" and sprite.sprite_frames.get_frame_count(&"death") == 4, "death animation plays")
+	await _frames(60)
+	_check(sprite.frame == 3 and not sprite.is_playing(), "death animation holds the last frame")
 	var hp_dead := enemy.hp
 	enemy.get_node("Hurtbox").receive_hit(kill)
 	_check(enemy.hp == hp_dead and died.size() == 1, "dead enemy ignores hits")

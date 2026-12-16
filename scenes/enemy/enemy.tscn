@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_walk.png" id="5_walk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_attack.png" id="6_attack"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_hit.png" id="7_hit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_death.png" id="8_death"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle0"]
 atlas = ExtResource("4_idle")
@@ -47,6 +48,22 @@ region = Rect2(0, 0, 32, 48)
 [sub_resource type="AtlasTexture" id="Atlas_hit1"]
 atlas = ExtResource("7_hit")
 region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_death0"]
+atlas = ExtResource("8_death")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_death1"]
+atlas = ExtResource("8_death")
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_death2"]
+atlas = ExtResource("8_death")
+region = Rect2(64, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_death3"]
+atlas = ExtResource("8_death")
+region = Rect2(96, 0, 32, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
 animations = [{
@@ -109,6 +126,23 @@ animations = [{
 "loop": false,
 "name": &"stagger",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_death0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_death3")
+}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
