@@ -22,7 +22,13 @@ func _initialize() -> void:
 	boss.global_position = player.global_position + Vector2(-30, 0)
 	boss.start_pattern(&"slam")
 	_check(boss.state == Boss.State.WINDUP, "slam starts with a windup")
-	await _frames(60)
+	var seen := {}
+	for i in 60:
+		await _frames(1)
+		seen[sprite.animation] = true
+	_check(seen.has(&"slam_windup") and seen.has(&"slam_active"), "slam plays its windup and active frames (%s)" % [seen.keys()])
+	for n in Boss.PATTERNS:
+		_check(sprite.sprite_frames.has_animation(n + "_windup") and sprite.sprite_frames.has_animation(n + "_active"), n + " has windup and active frames")
 	_check(player.hp < Player.MAX_HP, "slam hurts the player (hp=%.0f)" % player.hp)
 
 	# charge cannot be parried; slam and sweep can
