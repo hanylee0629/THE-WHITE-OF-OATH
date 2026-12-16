@@ -78,6 +78,7 @@ func _ready() -> void:
 	_sprite.play(&"idle_down")
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hurtbox.hit_received.connect(_on_hit)
+	parried.connect(_spawn_spark)
 
 
 func _physics_process(_delta: float) -> void:
@@ -215,6 +216,29 @@ func _parry() -> void:
 	state = State.PARRY
 	_current_anim = &"parry"
 	_anim.play(_current_anim)
+
+
+## A short burst where the blades meet, 5 frames x 2 game frames, removed when done.
+func _spawn_spark(_hit: HitData) -> void:
+	var tex: Texture2D = load("res://assets/sprites/effects/parry_spark.png")
+	var sf := SpriteFrames.new()
+	sf.remove_animation(&"default")
+	sf.add_animation(&"spark")
+	sf.set_animation_speed(&"spark", 60.0)
+	sf.set_animation_loop(&"spark", false)
+	for i in 5:
+		var f := AtlasTexture.new()
+		f.atlas = tex
+		f.region = Rect2(i * 64, 0, 64, 64)
+		sf.add_frame(&"spark", f, 2.0)
+	var spark := AnimatedSprite2D.new()
+	spark.name = "ParrySpark"
+	spark.sprite_frames = sf
+	spark.position = Vector2(0, HITBOX_Y) + facing * HITBOX_REACH
+	spark.z_index = 1
+	spark.animation_finished.connect(spark.queue_free)
+	add_child(spark)
+	spark.play(&"spark")
 
 
 func _on_hit(hit: HitData) -> void:
