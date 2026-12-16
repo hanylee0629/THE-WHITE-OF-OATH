@@ -20,6 +20,8 @@ const PARRY_HITSTOP_SCALE := 0.05
 const PARRY_POSTURE_DAMAGE := 30.0 # sent to the parried attacker's on_parried()
 const HITBOX_REACH := 30.0
 const HITBOX_Y := -30.0 # hitbox center height above the feet
+const BUFFER_FRAMES := 9 # about 0.15s a press is remembered during another action; placeholder, tune by feel
+const ACTIONS := [&"dodge", &"parry", &"attack_light", &"attack_heavy"] # same-frame priority
 const RESPAWN_DELAY := 120 # physics frames between death and respawn
 const CELL := Vector2i(96, 144) # sprite frame size, feet at (48,100) (docs/SPRITE_SPEC.md)
 # Strips: frames across, directions down (down, up, side). Rows not drawn yet fall back to down.
@@ -65,6 +67,8 @@ var _knockback := Vector2.ZERO
 var _hitstun_total := 1
 var _hitstun_left := 0
 var _dead_left := 0
+var _buffered := &""
+var _buffer_left := 0
 
 @onready var stamina: Stamina = $Stamina
 var _hitstops := 0
@@ -87,6 +91,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if state != State.DEAD:
+		_read_buffer()
 	match state:
 		State.ATTACK, State.PARRY:
 			velocity = Vector2.ZERO # committed to the swing or parry
@@ -110,18 +116,29 @@ func _physics_process(_delta: float) -> void:
 			move_and_slide()
 			if input != Vector2.ZERO:
 				facing = _cardinal(input)
-			# Presses while exhausted are dropped, not buffered.
-			if stamina.can_act():
-				if Input.is_action_just_pressed("dodge"):
-					_dodge(input)
-				elif Input.is_action_just_pressed("parry"):
-					_parry()
-				elif Input.is_action_just_pressed("attack_light"):
-					_attack("light")
-				elif Input.is_action_just_pressed("attack_heavy"):
-					_attack("heavy")
+			var action := _buffered
+			_buffered = &""
+			# Presses while exhausted are dropped, not kept for later.
+			if action != &"" and stamina.can_act():
+				match action:
+					&"dodge": _dodge(input)
+					&"parry": _parry()
+					&"attack_light": _attack("light")
+					&"attack_heavy": _attack("heavy")
 	_marker.position = Vector2(0, -32) + facing * 14.0
 	_update_sprite()
+
+
+## Remembers the latest action press for BUFFER_FRAMES so a press just before an action ends still counts.
+func _read_buffer() -> void:
+	for a in ACTIONS:
+		if Input.is_action_just_pressed(a):
+			_buffered = a
+			_buffer_left = BUFFER_FRAMES
+			return
+	_buffer_left -= 1
+	if _buffer_left <= 0:
+		_buffered = &""
 
 
 ## Animation name for the current state; 4 directions with side mirrored via is_flipped().
@@ -291,6 +308,7 @@ func _die() -> void:
 	_current_anim = &"death"
 	_hurtbox.set_active(false)
 	_dead_left = RESPAWN_DELAY
+	_buffered = &""
 	died.emit()
 
 
