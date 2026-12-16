@@ -48,7 +48,7 @@ var _spawn := Vector2.ZERO
 
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
-@onready var _body: Polygon2D = $Body
+@onready var _body: AnimatedSprite2D = $Body
 @onready var _shape: CollisionShape2D = $Hitbox/CollisionShape2D
 
 
