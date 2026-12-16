@@ -32,6 +32,8 @@ var _target: Node2D
 var _frames_left := 0
 var _posture_idle := 0
 var _knockback := Vector2.ZERO
+var _spawn := Vector2.ZERO
+var _layer := 0
 
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
@@ -39,6 +41,9 @@ var _knockback := Vector2.ZERO
 
 
 func _ready() -> void:
+	add_to_group(&"resettable")
+	_spawn = global_position
+	_layer = collision_layer
 	_hurtbox.hit_received.connect(_on_hit)
 	if not target_path.is_empty():
 		_target = get_node(target_path)
@@ -75,6 +80,19 @@ func _physics_process(_delta: float) -> void:
 ## Called by the Player when it parries this enemy's attack.
 func on_parried(posture_damage: float) -> void:
 	_add_posture(posture_damage)
+
+
+## Called when the player rests at a checkpoint: back to full health at the spawn point.
+func reset() -> void:
+	hp = MAX_HP
+	_set_posture(0.0)
+	state = State.IDLE
+	velocity = Vector2.ZERO
+	global_position = _spawn
+	collision_layer = _layer
+	_hurtbox.set_active(true)
+	_hitbox.stop()
+	_body.modulate = Color.WHITE
 
 
 func _chase() -> void:
