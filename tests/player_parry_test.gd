@@ -102,6 +102,22 @@ func _initialize() -> void:
 	await _press("parry")
 	_check(player.state == Player.State.FREE, "no parry while exhausted")
 
+	# overlapping hitstops: time stays slowed until the last one ends
+	player._hitstop(null)
+	await create_timer(0.04, true, false, true).timeout
+	player._hitstop(null)
+	await create_timer(0.05, true, false, true).timeout # the first one has ended by now
+	_check(Engine.time_scale < 1.0, "overlapping hitstops keep time slowed")
+	await create_timer(0.1, true, false, true).timeout
+	_check(Engine.time_scale == 1.0, "time restores after the last hitstop")
+
+	# the player leaves the tree mid-hitstop: time must not stay slowed
+	player._hitstop(null)
+	scene.remove_child(player)
+	player.queue_free()
+	await create_timer(0.2, true, false, true).timeout
+	_check(Engine.time_scale == 1.0, "time restores when the player is removed during hitstop")
+
 	print("RESULT: ", "PASS" if _fails == 0 else "FAIL (%d)" % _fails)
 	quit(_fails)
 
