@@ -75,6 +75,7 @@ var _dead_left := 0
 
 
 func _ready() -> void:
+	add_to_group(&"player")
 	respawn_position = global_position
 	_sprite.sprite_frames = _build_frames()
 	_sprite.play(&"idle_down")
