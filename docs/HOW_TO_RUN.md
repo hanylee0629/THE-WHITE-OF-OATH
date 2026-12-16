@@ -33,6 +33,14 @@ godot --headless --fixed-fps 60 --path <프로젝트 폴더> -s res://tests/<이
 
 `tests/` 폴더의 각 파일이 하나의 테스트이고, 마지막 줄 `RESULT: PASS`를 확인합니다.
 
+전부 한 번에 돌리려면 (Git Bash):
+
+```
+GODOT=<godot 실행 파일 경로> bash tests/run_all.sh
+```
+
+PR을 올리거나 `main`에 병합하면 GitHub Actions(`.github/workflows/tests.yml`)가 같은 스크립트로 모든 테스트를 자동으로 돌립니다. 결과는 PR 화면의 체크 표시로 보입니다.
+
 ## 값 조정 위치 (전부 제안값)
 
 - 패리 히트스톱: `scripts/player/player.gd`의 `PARRY_HITSTOP_SECONDS`, `PARRY_HITSTOP_SCALE`
