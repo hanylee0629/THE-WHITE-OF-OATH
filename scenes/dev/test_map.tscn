@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="TileSet" path="res://assets/tiles/test_tileset.tres" id="1_tileset"]
+[ext_resource type="Script" path="res://scripts/world/test_map.gd" id="2_map"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://scenes/enemy/enemy.tscn" id="4_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/world/checkpoint.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+
+[node name="TestMap" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Tiles" type="TileMapLayer" parent="."]
+y_sort_enabled = true
+tile_set = ExtResource("1_tileset")
+script = ExtResource("2_map")
+
+[node name="Checkpoint" parent="." instance=ExtResource("5_checkpoint")]
+position = Vector2(-200, 40)
+
+[node name="Enemy" parent="." instance=ExtResource("4_enemy")]
+position = Vector2(180, 20)
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+position = Vector2(0, -24)
+
+[node name="Hud" parent="." instance=ExtResource("6_hud")]
+player_path = NodePath("../Player")
