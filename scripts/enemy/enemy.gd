@@ -38,6 +38,7 @@ var _layer := 0
 @onready var _hitbox: Hitbox = $Hitbox
 @onready var _hurtbox: Hurtbox = $Hurtbox
 @onready var _body: Polygon2D = $Body
+var _bar_fill: ColorRect
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
 	_spawn = global_position
 	_layer = collision_layer
 	_hurtbox.hit_received.connect(_on_hit)
+	_make_posture_bar()
 	if not target_path.is_empty():
 		_target = get_node(target_path)
 	else:
@@ -156,8 +158,24 @@ func _add_posture(amount: float) -> void:
 		posture_broken.emit()
 
 
+func _make_posture_bar() -> void:
+	var back := ColorRect.new()
+	back.color = Color("1a1311")
+	back.position = Vector2(-13, -50)
+	back.size = Vector2(26, 4)
+	back.visible = false
+	add_child(back)
+	_bar_fill = ColorRect.new()
+	_bar_fill.color = Color("e0792a")
+	_bar_fill.position = Vector2(1, 1)
+	_bar_fill.size = Vector2(0, 2)
+	back.add_child(_bar_fill)
+
+
 func _set_posture(value: float) -> void:
 	posture = value
+	_bar_fill.size.x = 24.0 * posture / MAX_POSTURE
+	_bar_fill.get_parent().visible = posture > 0.0
 	posture_changed.emit(posture, MAX_POSTURE)
 
 

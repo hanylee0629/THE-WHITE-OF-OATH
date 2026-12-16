@@ -5,6 +5,7 @@ extends CharacterBody2D
 ## Placeholder polygon body: real sprites are drawn in Pixelorama later.
 
 signal died
+signal hp_changed(value: float, maximum: float)
 signal phase_changed(phase: int)
 signal posture_changed(value: float, maximum: float)
 signal posture_broken
@@ -109,6 +110,7 @@ func reset() -> void:
 	if state == State.DEAD:
 		return
 	hp = MAX_HP
+	hp_changed.emit(hp, MAX_HP)
 	phase = 1
 	_set_posture(0.0)
 	_chain.clear()
@@ -164,6 +166,7 @@ func _on_hit(hit: HitData) -> void:
 	if state == State.DEAD:
 		return
 	hp = maxf(hp - hit.damage, 0.0)
+	hp_changed.emit(hp, MAX_HP)
 	if hp == 0.0:
 		_die()
 		return
