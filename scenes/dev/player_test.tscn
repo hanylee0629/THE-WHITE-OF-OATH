@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
@@ -27,3 +28,6 @@ shape = SubResource("RectangleShape2D_wall")
 
 [node name="Camera2D" type="Camera2D" parent="Player"]
 position = Vector2(0, -24)
+
+[node name="Hud" parent="." instance=ExtResource("9_hud")]
+player_path = NodePath("../Player")
