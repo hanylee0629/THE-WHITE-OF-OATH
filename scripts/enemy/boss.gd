@@ -63,6 +63,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		return
+	if not is_instance_valid(_target): # the player may be ready after us, or gone
+		_target = get_tree().get_first_node_in_group(&"player") as Node2D
 	_regen_posture(delta)
 	match state:
 		State.IDLE:

@@ -71,6 +71,8 @@ func _anim() -> StringName:
 func _physics_process(_delta: float) -> void:
 	if state == State.DEAD:
 		return
+	if not is_instance_valid(_target): # the player may be ready after us, or gone
+		_target = get_tree().get_first_node_in_group(&"player") as Node2D
 	_regen_posture(_delta)
 	match state:
 		State.IDLE:
@@ -91,7 +93,8 @@ func _physics_process(_delta: float) -> void:
 			_tick(State.CHASE, 0)
 		State.STAGGER:
 			_tick(State.CHASE, 0, func(): _set_posture(0.0))
-	_body.play(_anim())
+	if _body.animation != _anim():
+		_body.play(_anim()) # replaying a finished one-shot would restart it
 	_body.modulate = Color(1, 0.6, 0.6) if state == State.STAGGER else Color.WHITE
 
 
