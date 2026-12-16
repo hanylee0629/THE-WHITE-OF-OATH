@@ -15,6 +15,8 @@ const SPEED := 90.0 # px/s on the 640x360 viewport (about 2.8 tiles/s)
 const DODGE_SPEED := 180.0
 const DODGE_COST := 25.0
 const PARRY_COST := 15.0
+const PARRY_HITSTOP_SECONDS := 0.07 # placeholder, tune by feel
+const PARRY_HITSTOP_SCALE := 0.05
 const PARRY_POSTURE_DAMAGE := 30.0 # sent to the parried attacker's on_parried()
 const HITBOX_REACH := 30.0
 const HITBOX_Y := -30.0 # hitbox center height above the feet
@@ -79,6 +81,7 @@ func _ready() -> void:
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hurtbox.hit_received.connect(_on_hit)
 	parried.connect(_spawn_spark)
+	parried.connect(_hitstop)
 
 
 func _physics_process(_delta: float) -> void:
@@ -216,6 +219,13 @@ func _parry() -> void:
 	state = State.PARRY
 	_current_anim = &"parry"
 	_anim.play(_current_anim)
+
+
+## Freezes the game briefly on a parry; the timer ignores time_scale so it always ends.
+func _hitstop(_hit: HitData) -> void:
+	Engine.time_scale = PARRY_HITSTOP_SCALE
+	await get_tree().create_timer(PARRY_HITSTOP_SECONDS, true, false, true).timeout
+	Engine.time_scale = 1.0
 
 
 ## A short burst where the blades meet, 5 frames x 2 game frames, removed when done.
