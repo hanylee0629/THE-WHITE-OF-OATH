@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/enemy/enemy.tscn" id="4_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/world/checkpoint.tscn" id="5_checkpoint"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="8_bossbar"]
 
 [node name="TestMap" type="Node2D"]
 y_sort_enabled = true
@@ -32,3 +33,7 @@ player_path = NodePath("../Player")
 
 [node name="Boss" parent="." instance=ExtResource("7_boss")]
 position = Vector2(230, -90)
+
+[node name="BossBar" type="CanvasLayer" parent="."]
+script = ExtResource("8_bossbar")
+boss_path = NodePath("../Boss")
