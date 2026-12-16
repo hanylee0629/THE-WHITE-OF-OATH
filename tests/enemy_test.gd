@@ -20,11 +20,13 @@ func _initialize() -> void:
 	enemy.global_position = player.global_position + Vector2(-400, 0)
 	await _frames(5)
 	_check(enemy.state == Enemy.State.IDLE, "idle when the player is far")
+	_check(sprite.animation == &"idle", "plays idle when not chasing")
 
 	# in sight: chases, closes in, winds up, and hits the player
 	enemy.global_position = player.global_position + Vector2(-100, 0)
 	await _frames(5)
 	_check(enemy.state == Enemy.State.CHASE, "chases when the player is near")
+	_check(sprite.animation == &"walk", "plays walk while chasing")
 	await _frames(120)
 	_check(player.hp < Player.MAX_HP, "enemy attack hurts the player (hp=%.0f)" % player.hp)
 
