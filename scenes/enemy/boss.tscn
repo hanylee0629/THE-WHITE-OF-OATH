@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="2_hitbox"]
 [ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3_hurtbox"]
 [ext_resource type="Texture2D" path="res://assets/sprites/boss/boss_idle.png" id="4_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss/boss_attack.png" id="5_attack"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle0"]
 atlas = ExtResource("4_idle")
@@ -12,6 +13,30 @@ region = Rect2(0, 0, 64, 80)
 [sub_resource type="AtlasTexture" id="Atlas_idle1"]
 atlas = ExtResource("4_idle")
 region = Rect2(64, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_slam_windup"]
+atlas = ExtResource("5_attack")
+region = Rect2(0, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_slam_active"]
+atlas = ExtResource("5_attack")
+region = Rect2(64, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_sweep_windup"]
+atlas = ExtResource("5_attack")
+region = Rect2(128, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_sweep_active"]
+atlas = ExtResource("5_attack")
+region = Rect2(192, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_windup"]
+atlas = ExtResource("5_attack")
+region = Rect2(256, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Atlas_charge_active"]
+atlas = ExtResource("5_attack")
+region = Rect2(320, 0, 64, 80)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_boss"]
 animations = [{
@@ -25,6 +50,54 @@ animations = [{
 "loop": true,
 "name": &"idle",
 "speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_slam_windup")
+}],
+"loop": false,
+"name": &"slam_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_slam_active")
+}],
+"loop": false,
+"name": &"slam_active",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_sweep_windup")
+}],
+"loop": false,
+"name": &"sweep_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_sweep_active")
+}],
+"loop": false,
+"name": &"sweep_active",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_windup")
+}],
+"loop": false,
+"name": &"charge_windup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_charge_active")
+}],
+"loop": false,
+"name": &"charge_active",
+"speed": 1.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_feet"]
