@@ -27,7 +27,11 @@ func _initialize() -> void:
 	await _frames(5)
 	_check(enemy.state == Enemy.State.CHASE, "chases when the player is near")
 	_check(sprite.animation == &"walk", "plays walk while chasing")
-	await _frames(120)
+	var seen := {}
+	for i in 120:
+		await _frames(1)
+		seen[sprite.animation] = true
+	_check(seen.has(&"windup") and seen.has(&"strike"), "plays windup and strike while attacking (%s)" % [seen.keys()])
 	_check(player.hp < Player.MAX_HP, "enemy attack hurts the player (hp=%.0f)" % player.hp)
 
 	# the player's own attack damages it and interrupts it
