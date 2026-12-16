@@ -76,6 +76,7 @@ func _physics_process(_delta: float) -> void:
 			_tick(State.CHASE, 0)
 		State.STAGGER:
 			_tick(State.CHASE, 0, func(): _set_posture(0.0))
+	_body.play(&"walk" if state == State.CHASE else &"idle")
 	_body.modulate = Color(1, 0.6, 0.6) if state == State.STAGGER else Color.WHITE
 
 
