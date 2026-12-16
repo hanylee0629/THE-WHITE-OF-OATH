@@ -208,7 +208,7 @@ func _die() -> void:
 	_hitbox.stop()
 	_hurtbox.set_active(false)
 	collision_layer = 0
-	_body.modulate = Color(1, 1, 1, 0.3)
+	_body.play(&"death")
 	died.emit()
 
 
