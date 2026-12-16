@@ -61,6 +61,10 @@ func _anim() -> StringName:
 			return &"windup"
 		State.ATTACK:
 			return &"strike"
+		State.HIT:
+			return &"hit"
+		State.STAGGER:
+			return &"stagger"
 	return &"idle"
 
 

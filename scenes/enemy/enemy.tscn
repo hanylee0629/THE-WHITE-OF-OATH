@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_idle.png" id="4_idle"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_walk.png" id="5_walk"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_attack.png" id="6_attack"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemy/enemy_hit.png" id="7_hit"]
 
 [sub_resource type="AtlasTexture" id="Atlas_idle0"]
 atlas = ExtResource("4_idle")
@@ -37,6 +38,14 @@ region = Rect2(0, 0, 32, 48)
 
 [sub_resource type="AtlasTexture" id="Atlas_attack1"]
 atlas = ExtResource("6_attack")
+region = Rect2(32, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit0"]
+atlas = ExtResource("7_hit")
+region = Rect2(0, 0, 32, 48)
+
+[sub_resource type="AtlasTexture" id="Atlas_hit1"]
+atlas = ExtResource("7_hit")
 region = Rect2(32, 0, 32, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
@@ -83,6 +92,22 @@ animations = [{
 }],
 "loop": false,
 "name": &"strike",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hit0")
+}],
+"loop": false,
+"name": &"hit",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_hit1")
+}],
+"loop": false,
+"name": &"stagger",
 "speed": 1.0
 }]
 

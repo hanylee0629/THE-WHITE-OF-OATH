@@ -16,6 +16,11 @@ func _initialize() -> void:
 	var sprite: AnimatedSprite2D = enemy.get_node("Body")
 	_check(sprite.sprite_frames.get_frame_count(&"idle") == 2 and sprite.sprite_frames.get_frame_texture(&"idle", 0).get_size() == Vector2(32, 48), "idle sprite loads (2 frames of 32x48)")
 
+	for pair in [[Enemy.State.HIT, &"hit"], [Enemy.State.STAGGER, &"stagger"]]:
+		enemy.state = pair[0]
+		_check(enemy._anim() == pair[1] and sprite.sprite_frames.has_animation(pair[1]), "%s animation exists and is picked" % pair[1])
+	enemy.state = Enemy.State.IDLE
+
 	# far away: idle
 	enemy.global_position = player.global_position + Vector2(-400, 0)
 	await _frames(5)
