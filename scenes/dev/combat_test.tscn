@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/enemy/enemy.tscn" id="8_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/dev/dummy.tscn" id="2_dummy"]
@@ -20,3 +21,6 @@ position = Vector2(0, -24)
 
 [node name="Hud" parent="." instance=ExtResource("9_hud")]
 player_path = NodePath("../Player")
+
+[node name="Enemy" parent="." instance=ExtResource("8_enemy")]
+position = Vector2(-140, 0)
