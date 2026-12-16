@@ -58,9 +58,12 @@ func _initialize() -> void:
 	_check(player.hp == 100.0, "no damage when parried (hp=%.0f)" % player.hp)
 	_check(player.state == Player.State.PARRY, "still in parry after a parry")
 	_check(parry_signals.size() == 1, "parried signal")
+	_check(Engine.time_scale < 1.0, "hitstop slows time")
 	var spark := player.get_node_or_null("ParrySpark") as AnimatedSprite2D
 	_check(spark != null and spark.is_playing(), "spark plays on a parry")
 	_check(spark != null and spark.sprite_frames.get_frame_count(&"spark") == 5, "spark has 5 frames")
+	await create_timer(0.2, true, false, true).timeout
+	_check(Engine.time_scale == 1.0, "hitstop restores time")
 	await _frames(14)
 	_check(player.get_node_or_null("ParrySpark") == null, "spark removes itself")
 	_check(enemy_root.parried == [Player.PARRY_POSTURE_DAMAGE], "attacker told to take posture damage")
