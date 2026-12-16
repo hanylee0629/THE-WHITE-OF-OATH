@@ -14,6 +14,8 @@ func _initialize() -> void:
 	boss.rng.seed = 1
 	boss.global_position = player.global_position + Vector2(-400, 0)
 	await _frames(3)
+	var sprite: AnimatedSprite2D = boss.get_node("Body")
+	_check(sprite.sprite_frames.get_frame_count(&"idle") == 2 and sprite.sprite_frames.get_frame_texture(&"idle", 0).get_size() == Vector2(64, 80), "idle sprite loads (2 frames of 64x80)")
 	_check(boss.state == Boss.State.IDLE, "idle when the player is far")
 
 	# a slam hurts the player and cannot be dodged by standing still
